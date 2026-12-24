@@ -1,0 +1,6 @@
+{
+  "name": "ورکی",
+  "description": "بازار سپردن کار و کسب درآمد با توافق شفاف، تسویهٔ مرحله‌ای، کارهای آنلاین و حضوری و دستیار هوشمند",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

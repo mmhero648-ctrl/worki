@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private dual-role user profile, availability preferences, and measurable track record for Taskyar.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the profile owner." },
+        "displayName": { "type": "string", "description": "Display name shown in the user workspace." },
+        "executorLevel": { "type": "integer", "description": "Executor progression tier from 0 (Start) to 4 (Reviewer)." },
+        "requesterLevel": { "type": "integer", "description": "Requester progression tier from 0 (First Order) to 3 (Organization)." },
+        "onTimeDeliveries": { "type": "integer", "description": "Recent on-time accepted deliveries." },
+        "recentTotalDeliveries": { "type": "integer", "description": "Total recent evaluated deliveries." },
+        "repeatClients": { "type": "integer", "description": "Distinct repeat clients count." },
+        "avgResponseHours": { "type": "integer", "description": "Median response time in hours as requester." },
+        "settledInTimeCount": { "type": "integer", "description": "Settlements completed on schedule." },
+        "availableUntilHour": { "type": "integer", "description": "Preferred free-until hour of day (0-23)." },
+        "minHourlyToman": { "type": "integer", "description": "Personal minimum net hourly floor in Toman." },
+        "skills": { "type": "array", "description": "Bounded list of up to 12 declared skill tags." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "displayName", "executorLevel", "requesterLevel",
+        "onTimeDeliveries", "recentTotalDeliveries", "repeatClients",
+        "avgResponseHours", "settledInTimeCount", "availableUntilHour",
+        "minHourlyToman", "skills", "createdAt", "updatedAt"
+      ]
+    },
+    "TaskRecord": {
+      "title": "TaskRecord",
+      "description": "A Taskyar task agreement with independent execution, payment, and dispute statuses.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Short Persian task title." },
+        "templateKey": {
+          "type": "string",
+          "enum": ["PRODUCT_FILE", "STORE_PHOTO", "SUBTITLE", "STOCK_CHECK", "HYBRID_CATALOG", "FREE_TASK"]
+        },
+        "category": { "type": "string" },
+        "executionMode": { "type": "string", "enum": ["ONLINE", "IN_PERSON", "HYBRID"] },
+        "commitmentType": { "type": "string", "enum": ["OUTCOME", "TIME_PRESENCE", "DOCUMENTED_EFFORT", "DISCOVERY"] },
+        "complexityLevel": { "type": "integer" },
+        "riskLevel": { "type": "string", "enum": ["GREEN", "YELLOW", "ORANGE", "RED"] },
+        "executionStatus": {
+          "type": "string",
+          "enum": ["DRAFT", "PUBLISHED", "READY_TO_START", "IN_PROGRESS", "DELIVERY_REVIEW", "ACCEPTED", "CLOSED"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["PENDING", "FUNDED", "READY_TO_SETTLE", "SUBMITTED", "CONFIRMED", "DISPUTED"]
+        },
+        "hasOpenDispute": { "type": "boolean" },
+        "summary": { "type": "string" },
+        "acceptanceCriteria": { "type": "string" },
+        "inputsProvided": { "type": "string" },
+        "outOfScope": { "type": "string" },
+        "deadlineText": { "type": "string" },
+        "estimatedMinutes": { "type": "integer" },
+        "revisionRounds": { "type": "integer" },
+        "accessRights": { "type": "string" },
+        "exceptionPolicy": { "type": "string" },
+        "locationArea": { "type": "string" },
+        "grossFeeToman": { "type": "integer" },
+        "passThroughExpenseToman": { "type": "integer" },
+        "commissionPercent": { "type": "integer" },
+        "personalExpenseToman": { "type": "integer" },
+        "versionNumber": { "type": "integer" },
+        "pendingChangeNote": { "type": "string" },
+        "pendingChangeFeeToman": { "type": "integer" },
+        "pendingChangeMinutes": { "type": "integer" },
+        "parentTaskId": { "type": "string" },
+        "stageSummary": { "type": "string" },
+        "deliveryNote": { "type": "string" },
+        "deliveryCount": { "type": "integer" },
+        "expectedCount": { "type": "integer" },
+        "nextActionLabel": { "type": "string" },
+        "roleContext": { "type": "string", "enum": ["REQUESTER", "EXECUTOR"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "title", "templateKey", "category", "executionMode", "commitmentType",
+        "complexityLevel", "riskLevel", "executionStatus", "paymentStatus", "hasOpenDispute",
+        "summary", "acceptanceCriteria", "inputsProvided", "outOfScope", "deadlineText",
+        "estimatedMinutes", "revisionRounds", "accessRights", "exceptionPolicy",
+        "grossFeeToman", "passThroughExpenseToman", "commissionPercent", "personalExpenseToman",
+        "versionNumber", "nextActionLabel", "roleContext", "createdAt", "updatedAt"
+      ]
+    },
+    "TaskBranch": {
+      "title": "TaskBranch",
+      "description": "Independent stage or branch visit under a task with its own payout and status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "responsibleName": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "AVAILABLE", "UNAVAILABLE", "CLOSED_UNEXPECTED", "ACCEPTED", "DISPUTED"]
+        },
+        "evidenceNote": { "type": "string" },
+        "feeToman": { "type": "integer" },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["PENDING", "FUNDED", "READY_TO_SETTLE", "SUBMITTED", "CONFIRMED", "DISPUTED"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "responsibleName", "status", "evidenceNote", "feeToman", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "AgreementRevision": {
+      "title": "AgreementRevision",
+      "description": "Versioned agreement snapshot preserving previous terms until both sides approve.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "versionNumber": { "type": "integer" },
+        "feeToman": { "type": "integer" },
+        "estimatedMinutes": { "type": "integer" },
+        "changeReason": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PENDING_APPROVAL", "REJECTED", "SUPERSEDED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "versionNumber", "feeToman", "estimatedMinutes", "changeReason", "status", "createdAt"]
+    },
+    "DisputeRecord": {
+      "title": "DisputeRecord",
+      "description": "Structured dispute or urgent confidential safety report linked to a task.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "taskId": { "type": "string" },
+        "taskTitle": { "type": "string" },
+        "scenario": {
+          "type": "string",
+          "enum": ["BUYER_SILENT", "TASTE_CHANGE", "EXECUTOR_NO_SHOW", "HOST_CLOSED", "PARTIAL_WORK", "MIDWAY_CANCEL", "UNSAFE_BEHAVIOR"]
+        },
+        "severity": { "type": "string", "enum": ["STANDARD", "SAFETY_URGENT"] },
+        "evidenceSummary": { "type": "string" },
+        "aiNeutralSummary": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_REVIEW", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "taskId", "taskTitle", "scenario", "severity", "evidenceSummary", "status", "createdAt", "updatedAt"]
+    },
+    "ProposalFeedback": {
+      "title": "ProposalFeedback",
+      "description": "Executor offer, clarification question, or optional decline reason for marketplace tuning.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "taskTitle": { "type": "string" },
+        "actionType": { "type": "string", "enum": ["PROPOSED", "QUESTION", "SKIPPED"] },
+        "reason": { "type": "string" },
+        "proposedFeeToman": { "type": "integer" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "taskTitle", "actionType", "reason", "proposedFeeToman", "note", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private dual-role profile scoped strictly to the authenticated user."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskRecord" },
+      "description": "Task agreements scoped to the authenticated user."
+    },
+    "/tasks/{taskId}/branches/{branchId}": {
+      "schema": { "$ref": "#/entities/TaskBranch" },
+      "description": "Independent branch visits or project stages under a task."
+    },
+    "/tasks/{taskId}/revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/AgreementRevision" },
+      "description": "Versioned agreement history under a task."
+    },
+    "/disputes/{disputeId}": {
+      "schema": { "$ref": "#/entities/DisputeRecord" },
+      "description": "Structured disputes and confidential safety reports."
+    },
+    "/proposal_feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/ProposalFeedback" },
+      "description": "Executor proposals, questions, and structured decline reasons."
+    }
+  }
+}

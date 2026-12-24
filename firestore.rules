@@ -1,0 +1,294 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidPaymentStatus(status) {
+      return status in ['PENDING', 'FUNDED', 'READY_TO_SETTLE', 'SUBMITTED', 'CONFIRMED', 'DISPUTED'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.executorLevel is int && data.executorLevel >= 0 && data.executorLevel <= 4 &&
+        data.requesterLevel is int && data.requesterLevel >= 0 && data.requesterLevel <= 3 &&
+        data.onTimeDeliveries is int && data.onTimeDeliveries >= 0 && data.onTimeDeliveries <= 10000 &&
+        data.recentTotalDeliveries is int && data.recentTotalDeliveries >= 0 && data.recentTotalDeliveries <= 10000 &&
+        data.repeatClients is int && data.repeatClients >= 0 && data.repeatClients <= 10000 &&
+        data.avgResponseHours is int && data.avgResponseHours >= 0 && data.avgResponseHours <= 1000 &&
+        data.settledInTimeCount is int && data.settledInTimeCount >= 0 && data.settledInTimeCount <= 10000 &&
+        data.availableUntilHour is int && data.availableUntilHour >= 0 && data.availableUntilHour <= 23 &&
+        data.minHourlyToman is int && data.minHourlyToman >= 0 && data.minHourlyToman <= 50000000 &&
+        data.skills is list && data.skills.size() <= 12 &&
+        (data.skills.size() == 0 || data.skills[0] is string) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTask(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.templateKey in ['PRODUCT_FILE', 'STORE_PHOTO', 'SUBTITLE', 'STOCK_CHECK', 'HYBRID_CATALOG', 'FREE_TASK'] &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.executionMode in ['ONLINE', 'IN_PERSON', 'HYBRID'] &&
+        data.commitmentType in ['OUTCOME', 'TIME_PRESENCE', 'DOCUMENTED_EFFORT', 'DISCOVERY'] &&
+        data.complexityLevel is int && data.complexityLevel >= 0 && data.complexityLevel <= 4 &&
+        data.riskLevel in ['GREEN', 'YELLOW', 'ORANGE', 'RED'] &&
+        data.executionStatus in ['DRAFT', 'PUBLISHED', 'READY_TO_START', 'IN_PROGRESS', 'DELIVERY_REVIEW', 'ACCEPTED', 'CLOSED'] &&
+        isValidPaymentStatus(data.paymentStatus) &&
+        data.hasOpenDispute is bool &&
+        data.summary is string && data.summary.size() <= 1500 &&
+        data.acceptanceCriteria is string && data.acceptanceCriteria.size() <= 800 &&
+        data.inputsProvided is string && data.inputsProvided.size() <= 600 &&
+        data.outOfScope is string && data.outOfScope.size() <= 600 &&
+        data.deadlineText is string && data.deadlineText.size() <= 120 &&
+        data.estimatedMinutes is int && data.estimatedMinutes >= 5 && data.estimatedMinutes <= 10000 &&
+        data.revisionRounds is int && data.revisionRounds >= 0 && data.revisionRounds <= 10 &&
+        data.accessRights is string && data.accessRights.size() <= 400 &&
+        data.exceptionPolicy is string && data.exceptionPolicy.size() <= 600 &&
+        (!('locationArea' in data) || (data.locationArea is string && data.locationArea.size() <= 200)) &&
+        data.grossFeeToman is int && data.grossFeeToman >= 0 && data.grossFeeToman <= 100000000 &&
+        data.passThroughExpenseToman is int && data.passThroughExpenseToman >= 0 && data.passThroughExpenseToman <= 50000000 &&
+        data.commissionPercent is int && data.commissionPercent >= 0 && data.commissionPercent <= 30 &&
+        data.personalExpenseToman is int && data.personalExpenseToman >= 0 && data.personalExpenseToman <= 50000000 &&
+        data.versionNumber is int && data.versionNumber >= 1 && data.versionNumber <= 50 &&
+        (!('pendingChangeNote' in data) || (data.pendingChangeNote is string && data.pendingChangeNote.size() <= 600)) &&
+        (!('pendingChangeFeeToman' in data) || (data.pendingChangeFeeToman is int && data.pendingChangeFeeToman >= 0 && data.pendingChangeFeeToman <= 100000000)) &&
+        (!('pendingChangeMinutes' in data) || (data.pendingChangeMinutes is int && data.pendingChangeMinutes >= 0 && data.pendingChangeMinutes <= 10000)) &&
+        (!('parentTaskId' in data) || (data.parentTaskId is string && data.parentTaskId.size() <= 128)) &&
+        (!('stageSummary' in data) || (data.stageSummary is string && data.stageSummary.size() <= 500)) &&
+        (!('deliveryNote' in data) || (data.deliveryNote is string && data.deliveryNote.size() <= 1000)) &&
+        (!('deliveryCount' in data) || (data.deliveryCount is int && data.deliveryCount >= 0 && data.deliveryCount <= 10000)) &&
+        (!('expectedCount' in data) || (data.expectedCount is int && data.expectedCount >= 0 && data.expectedCount <= 10000)) &&
+        data.nextActionLabel is string && data.nextActionLabel.size() <= 80 &&
+        data.roleContext in ['REQUESTER', 'EXECUTOR'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBranch(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.responsibleName is string && data.responsibleName.size() <= 80 &&
+        data.status in ['PENDING', 'AVAILABLE', 'UNAVAILABLE', 'CLOSED_UNEXPECTED', 'ACCEPTED', 'DISPUTED'] &&
+        data.evidenceNote is string && data.evidenceNote.size() <= 600 &&
+        data.feeToman is int && data.feeToman >= 0 && data.feeToman <= 50000000 &&
+        isValidPaymentStatus(data.paymentStatus) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRevision(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+        data.versionNumber is int && data.versionNumber >= 1 && data.versionNumber <= 50 &&
+        data.feeToman is int && data.feeToman >= 0 && data.feeToman <= 100000000 &&
+        data.estimatedMinutes is int && data.estimatedMinutes >= 5 && data.estimatedMinutes <= 10000 &&
+        data.changeReason is string && data.changeReason.size() <= 600 &&
+        data.status in ['ACTIVE', 'PENDING_APPROVAL', 'REJECTED', 'SUPERSEDED'] &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidDispute(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+        data.taskId is string && data.taskId.size() <= 128 &&
+        data.taskTitle is string && data.taskTitle.size() >= 1 && data.taskTitle.size() <= 140 &&
+        data.scenario in ['BUYER_SILENT', 'TASTE_CHANGE', 'EXECUTOR_NO_SHOW', 'HOST_CLOSED', 'PARTIAL_WORK', 'MIDWAY_CANCEL', 'UNSAFE_BEHAVIOR'] &&
+        data.severity in ['STANDARD', 'SAFETY_URGENT'] &&
+        data.evidenceSummary is string && data.evidenceSummary.size() >= 1 && data.evidenceSummary.size() <= 1500 &&
+        (!('aiNeutralSummary' in data) || (data.aiNeutralSummary is string && data.aiNeutralSummary.size() <= 2000)) &&
+        data.status in ['OPEN', 'IN_REVIEW', 'RESOLVED'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFeedback(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+        data.taskTitle is string && data.taskTitle.size() >= 1 && data.taskTitle.size() <= 140 &&
+        data.actionType in ['PROPOSED', 'QUESTION', 'SKIPPED'] &&
+        data.reason is string && data.reason.size() <= 120 &&
+        data.proposedFeeToman is int && data.proposedFeeToman >= 0 && data.proposedFeeToman <= 100000000 &&
+        data.note is string && data.note.size() <= 500 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'executorLevel', 'requesterLevel',
+          'onTimeDeliveries', 'recentTotalDeliveries', 'repeatClients',
+          'avgResponseHours', 'settledInTimeCount', 'availableUntilHour',
+          'minHourlyToman', 'skills', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'executorLevel', 'requesterLevel',
+          'onTimeDeliveries', 'recentTotalDeliveries', 'repeatClients',
+          'avgResponseHours', 'settledInTimeCount', 'availableUntilHour',
+          'minHourlyToman', 'skills', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming());
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        request.auth.uid == userId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'availableUntilHour', 'minHourlyToman', 'skills', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isSignedIn() && isValidId(taskId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() &&
+        isValidId(taskId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'templateKey', 'category', 'executionMode', 'commitmentType',
+          'complexityLevel', 'riskLevel', 'executionStatus', 'paymentStatus', 'hasOpenDispute',
+          'summary', 'acceptanceCriteria', 'inputsProvided', 'outOfScope', 'deadlineText',
+          'estimatedMinutes', 'revisionRounds', 'accessRights', 'exceptionPolicy',
+          'grossFeeToman', 'passThroughExpenseToman', 'commissionPercent', 'personalExpenseToman',
+          'versionNumber', 'nextActionLabel', 'roleContext', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'templateKey', 'category', 'executionMode', 'commitmentType',
+          'complexityLevel', 'riskLevel', 'executionStatus', 'paymentStatus', 'hasOpenDispute',
+          'summary', 'acceptanceCriteria', 'inputsProvided', 'outOfScope', 'deadlineText',
+          'estimatedMinutes', 'revisionRounds', 'accessRights', 'exceptionPolicy', 'locationArea',
+          'grossFeeToman', 'passThroughExpenseToman', 'commissionPercent', 'personalExpenseToman',
+          'versionNumber', 'pendingChangeNote', 'pendingChangeFeeToman', 'pendingChangeMinutes',
+          'parentTaskId', 'stageSummary', 'deliveryNote', 'deliveryCount', 'expectedCount',
+          'nextActionLabel', 'roleContext', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTask(incoming());
+      allow update: if isSignedIn() &&
+        isValidId(taskId) &&
+        isValidTask(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        existing().executionStatus != 'CLOSED' &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'executionStatus', 'paymentStatus', 'hasOpenDispute', 'nextActionLabel',
+            'deliveryNote', 'deliveryCount', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'versionNumber', 'grossFeeToman', 'estimatedMinutes', 'pendingChangeNote',
+            'pendingChangeFeeToman', 'pendingChangeMinutes', 'nextActionLabel', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'summary', 'acceptanceCriteria', 'inputsProvided', 'outOfScope',
+            'deadlineText', 'locationArea', 'personalExpenseToman', 'expectedCount', 'updatedAt'
+          ])
+        );
+      allow delete: if isSignedIn() && isValidId(taskId) && existing().userId == request.auth.uid;
+
+      match /branches/{branchId} {
+        allow get: if isSignedIn() && isValidId(taskId) && isValidId(branchId) && existing().userId == request.auth.uid;
+        allow list: if isSignedIn() && existing().userId == request.auth.uid;
+        allow create: if isSignedIn() &&
+          isValidId(taskId) && isValidId(branchId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().keys().hasAll(['userId', 'title', 'responsibleName', 'status', 'evidenceNote', 'feeToman', 'paymentStatus', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'responsibleName', 'status', 'evidenceNote', 'feeToman', 'paymentStatus', 'createdAt', 'updatedAt']) &&
+          isValidBranch(incoming()) &&
+          get(/databases/$(database)/documents/tasks/$(taskId)).data.userId == request.auth.uid;
+        allow update: if isSignedIn() &&
+          isValidId(taskId) && isValidId(branchId) &&
+          isValidBranch(incoming()) &&
+          existing().userId == request.auth.uid &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'evidenceNote', 'paymentStatus', 'updatedAt']);
+        allow delete: if isSignedIn() && isValidId(taskId) && isValidId(branchId) && existing().userId == request.auth.uid;
+      }
+
+      match /revisions/{revisionId} {
+        allow get: if isSignedIn() && isValidId(taskId) && isValidId(revisionId) && existing().userId == request.auth.uid;
+        allow list: if isSignedIn() && existing().userId == request.auth.uid;
+        allow create: if isSignedIn() &&
+          isValidId(taskId) && isValidId(revisionId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().keys().hasAll(['userId', 'versionNumber', 'feeToman', 'estimatedMinutes', 'changeReason', 'status', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'versionNumber', 'feeToman', 'estimatedMinutes', 'changeReason', 'status', 'createdAt']) &&
+          isValidRevision(incoming()) &&
+          get(/databases/$(database)/documents/tasks/$(taskId)).data.userId == request.auth.uid;
+        allow update: if isSignedIn() &&
+          isValidId(taskId) && isValidId(revisionId) &&
+          isValidRevision(incoming()) &&
+          existing().userId == request.auth.uid &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+        allow delete: if false;
+      }
+    }
+
+    match /disputes/{disputeId} {
+      allow get: if isSignedIn() && isValidId(disputeId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() &&
+        isValidId(disputeId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'taskId', 'taskTitle', 'scenario', 'severity', 'evidenceSummary', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'taskId', 'taskTitle', 'scenario', 'severity', 'evidenceSummary', 'aiNeutralSummary', 'status', 'createdAt', 'updatedAt']) &&
+        isValidDispute(incoming()) &&
+        exists(/databases/$(database)/documents/tasks/$(incoming().taskId)) &&
+        get(/databases/$(database)/documents/tasks/$(incoming().taskId)).data.userId == request.auth.uid;
+      allow update: if isSignedIn() &&
+        isValidId(disputeId) &&
+        isValidDispute(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().taskId == existing().taskId &&
+        incoming().createdAt == existing().createdAt &&
+        existing().status != 'RESOLVED' &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'aiNeutralSummary', 'evidenceSummary', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /proposal_feedback/{feedbackId} {
+      allow get: if isSignedIn() && isValidId(feedbackId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() &&
+        isValidId(feedbackId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'taskTitle', 'actionType', 'reason', 'proposedFeeToman', 'note', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'taskTitle', 'actionType', 'reason', 'proposedFeeToman', 'note', 'createdAt']) &&
+        isValidFeedback(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(feedbackId) && existing().userId == request.auth.uid;
+    }
+  }
+}
