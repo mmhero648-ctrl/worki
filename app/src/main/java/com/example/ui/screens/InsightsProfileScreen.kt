@@ -50,9 +50,11 @@ import com.example.data.TaskRecord
 import com.example.ui.DataState
 import com.example.ui.components.DonutSlice
 import com.example.ui.components.EconomicsDonutChart
+import com.example.ui.components.PlumIconTile
 import com.example.ui.components.RadialGaugeTile
 import com.example.ui.components.StatusPill
 import com.example.ui.components.TaskyarCalloutCard
+import com.example.ui.components.TaskyarCard
 import com.example.ui.components.TaskyarDivider
 import com.example.ui.components.TaskyarTextField
 import com.example.ui.state.LocalAppSettings
@@ -94,32 +96,32 @@ fun InsightsAnalyticsFeed(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(bottom = TaskyarSpace.dockClearance)
+        contentPadding = PaddingValues(
+            start = TaskyarSpace.lg,
+            end = TaskyarSpace.lg,
+            top = 6.dp,
+            bottom = TaskyarSpace.dockClearance
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // ── 1. Open Full-Bleed Unit Economics Studio ──
+        // ── 1. Floating Unit Economics Studio Card ──
         item(key = "economics_calculator", contentType = "calculator") {
             UnitEconomicsConsole()
         }
 
-        // ── 2. Pilot Decision Scorecard ──
+        // ── 2. Floating Pilot Decision Scorecard Card ──
         item(key = "pilot_scorecard", contentType = "scorecard") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = TaskyarSpace.lg, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
+            TaskyarCard(contentPadding = 16.dp) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        Icons.Rounded.Verified,
-                        contentDescription = null,
-                        tint = c.copperFg,
-                        modifier = Modifier.size(18.dp)
+                    PlumIconTile(icon = Icons.Rounded.Verified, size = 36.dp, iconSize = 18.dp, cornerRadius = 11.dp)
+                    Text(
+                        "تابلوی تصمیم پایلوت ۶ هفته‌ای",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = c.plumHeadline
                     )
-                    Text("تابلوی تصمیم پایلوت ۶ هفته‌ای", style = MaterialTheme.typography.titleMedium)
                 }
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -200,32 +202,22 @@ fun InsightsAnalyticsFeed(
                     }
                 }
             }
-            TaskyarDivider()
         }
 
-        // ── 3. Vertical Feedback Activity Timeline ──
+        // ── 3. Floating Feedback Activity Timeline Card ──
         if (feedbackList.isNotEmpty()) {
             item(key = "feedback_log", contentType = "feedback") {
                 val recentFeedback = remember(feedbackList) { feedbackList.take(5) }
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TaskyarSpace.lg, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                TaskyarCard(contentPadding = 16.dp) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            Icons.Rounded.Forum,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
+                        PlumIconTile(icon = Icons.Rounded.Forum, size = 36.dp, iconSize = 18.dp, cornerRadius = 11.dp)
                         Text(
                             "تاریخچهٔ پیشنهادها و بازخوردها (${settings.toDisplayDigits(feedbackList.size.toString())})",
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = c.plumHeadline
                         )
                     }
                     recentFeedback.forEachIndexed { idx, fb ->
@@ -290,28 +282,26 @@ fun InsightsAnalyticsFeed(
                         }
                     }
                 }
-                TaskyarDivider()
             }
         }
 
-        // ── 4. Priority Disputes Queue (open danger-ruled rows) ──
+        // ── 4. Priority Disputes Queue (floating rounded PDF cards) ──
         if (disputes.isNotEmpty()) {
             item(key = "disputes_header", contentType = "disputes_header") {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = TaskyarSpace.lg, end = TaskyarSpace.lg, top = 18.dp, bottom = 8.dp),
+                        .padding(top = 6.dp, bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     Icon(Icons.Rounded.Gavel, contentDescription = null, tint = c.dangerFg, modifier = Modifier.size(18.dp))
                     Text(
                         "صف اختلاف و ایمنی (${settings.toDisplayDigits(disputes.size.toString())})",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = c.dangerFg
                     )
                 }
-                TaskyarDivider()
             }
             items(
                 count = disputes.size,
@@ -319,44 +309,49 @@ fun InsightsAnalyticsFeed(
                 contentType = { "dispute_row" }
             ) { idx ->
                 val d = disputes[idx]
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(c.dangerBg.copy(alpha = 0.25f))
-                        .padding(end = TaskyarSpace.lg, top = 14.dp, bottom = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Top
+                TaskyarCard(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    borderColor = c.dangerBorder,
+                    borderWidth = 1.dp,
+                    contentPadding = 16.dp
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .width(3.dp)
-                            .height(42.dp)
-                            .background(c.dangerSolid)
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Top
                     ) {
-                        Text(
-                            d.taskTitle,
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
+                        PlumIconTile(
+                            icon = Icons.Rounded.Gavel,
+                            size = 40.dp,
+                            iconSize = 18.dp,
+                            cornerRadius = 13.dp,
+                            containerColor = c.dangerBg,
+                            iconColor = c.dangerFg
                         )
-                        Text(
-                            d.scenarioEnum.labelFa,
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = c.dangerFg
-                        )
-                        if (d.aiNeutralSummary.isNotBlank()) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
                             Text(
-                                d.aiNeutralSummary,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                d.taskTitle,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface
                             )
+                            Text(
+                                d.scenarioEnum.labelFa,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = c.dangerFg
+                            )
+                            if (d.aiNeutralSummary.isNotBlank()) {
+                                Text(
+                                    d.aiNeutralSummary,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
-                TaskyarDivider()
             }
         }
 
@@ -421,36 +416,25 @@ private fun UnitEconomicsConsole() {
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = TaskyarSpace.lg, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+    TaskyarCard(contentPadding = 18.dp) {
+        // Bold KPI Masthead
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top
         ) {
-            // Bold KPI Masthead
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            Icons.Rounded.AccountBalanceWallet,
-                            contentDescription = null,
-                            tint = c.copperFg,
-                            modifier = Modifier.size(17.dp)
-                        )
-                        Text("اقتصاد هر سفارش", style = MaterialTheme.typography.titleMedium)
-                    }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PlumIconTile(icon = Icons.Rounded.AccountBalanceWallet, size = 34.dp, iconSize = 17.dp, cornerRadius = 11.dp)
+                    Text(
+                        "اقتصاد هر سفارش",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = c.plumHeadline
+                    )
+                }
                     Text(
                         text = settings.formatMoney(margin, forceFull = true),
                         style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold).tabularNums(),
@@ -592,9 +576,7 @@ private fun UnitEconomicsConsole() {
                 isDanger = margin < -10_000
             )
         }
-        TaskyarDivider()
     }
-}
 
 @Composable
 private fun InlineModeMetric(

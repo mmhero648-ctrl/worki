@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.AddTask
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -62,12 +61,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.BorderStroke
 import com.example.ui.components.EmptyStatePanel
+import com.example.ui.components.PlumIconTile
 import com.example.ui.components.StepGuideBadgeRow
-import com.example.ui.components.TaskyarDivider
+import com.example.ui.components.TaskyarCard
 import com.example.ui.components.TaskyarFilterPill
 import com.example.ui.components.TaskyarSecondaryButton
 import com.example.ui.components.TaskyarTextField
+import com.example.ui.components.WorkiScreenHeader
+import com.example.ui.components.workiSoftShadow
 import com.example.ui.state.LocalAppSettings
 import com.example.ui.theme.TaskyarRadius
 import com.example.ui.theme.TaskyarSpace
@@ -239,72 +242,40 @@ fun HelpGuideScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // ── Sticky Architectural Top Bar with 2dp Accent Rule ──
-        Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(c.accentFg)
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = TaskyarSpace.xs, end = TaskyarSpace.lg, top = TaskyarSpace.xs, bottom = TaskyarSpace.xs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .testTag("help_back_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "بازگشت",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        "راهنمای ورکی",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        "مرکز دانش و آموزش گام‌به‌گام قابلیت‌های واقعی",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.textMuted
-                    )
-                }
+        // ── PDF-exact Header with squircle back button ──
+        WorkiScreenHeader(
+            title = "راهنمای ورکی",
+            subtitle = "آموزش گام‌به‌گام قابلیت‌های واقعی",
+            onBack = onBack,
+            backTestTag = "help_back_button",
+            trailingAction = {
                 Text(
                     text = "${settings.toDisplayDigits(TaskyarHelpTopics.size.toString())} موضوع",
-                    style = MaterialTheme.typography.labelSmall.tabularNums(),
-                    color = c.accentFg
+                    style = MaterialTheme.typography.labelSmall.tabularNums().copy(fontWeight = FontWeight.Bold),
+                    color = c.plumHeadline,
+                    modifier = Modifier.padding(end = 6.dp)
                 )
             }
-            TaskyarDivider()
-        }
+        )
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 40.dp)
+            contentPadding = PaddingValues(
+                start = TaskyarSpace.lg,
+                end = TaskyarSpace.lg,
+                top = 4.dp,
+                bottom = 40.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // ── Full-bleed Knowledge Center Masthead + 2-Column Role Quick-Start Tiles ──
+            // ── Role Quick-Start Bento Cards ──
             item(key = "help_masthead", contentType = "masthead") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(horizontal = TaskyarSpace.lg, vertical = TaskyarSpace.lg),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
                             text = "شروع سریع با ورکی",
-                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onBackground
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            color = c.plumHeadline
                         )
                         Text(
                             text = "یک حساب · دو نقش هم‌زمان · سه وضعیت کاملاً مستقل",
@@ -349,15 +320,12 @@ fun HelpGuideScreen(
                         )
                     }
                 }
-                TaskyarDivider()
             }
 
             // ── Open Search & Filter Strip ──
             item(key = "help_search", contentType = "search") {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TaskyarSpace.lg, vertical = TaskyarSpace.md),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     TaskyarTextField(
@@ -396,19 +364,16 @@ fun HelpGuideScreen(
                 }
             }
 
-            // ── 3-Column Color-Topped Reference Strip (اجرا / پول / اختلاف) ──
+            // ── 3-Column Rounded Status Reference Strip (اجرا / پول / اختلاف) ──
             item(key = "status_reference_strip", contentType = "reference") {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TaskyarSpace.lg)
-                        .padding(bottom = TaskyarSpace.md),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
                         text = "مرجع سریع سه وضعیت مستقل",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onBackground
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = c.plumHeadline
                     )
                     Row(
                         modifier = Modifier
@@ -445,7 +410,6 @@ fun HelpGuideScreen(
                         )
                     }
                 }
-                TaskyarDivider()
             }
 
             // ── Section Header for Topic Ledger ──
@@ -453,14 +417,14 @@ fun HelpGuideScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = TaskyarSpace.lg, end = TaskyarSpace.lg, top = TaskyarSpace.lg, bottom = 6.dp),
+                        .padding(top = 6.dp, start = 4.dp, end = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = if (activeCategory == HelpCategory.ALL) "سرفصل‌های راهنما" else activeCategory.labelFa,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onBackground
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = c.plumHeadline
                     )
                     Text(
                         text = "${settings.toDisplayDigits(filteredTopics.size.toString())} مورد",
@@ -470,25 +434,23 @@ fun HelpGuideScreen(
                 }
             }
 
-            // ── Open Hairline-Divided Numbered Accordion Ledger ──
+            // ── Floating PDF Topic Accordion Cards ──
             if (filteredTopics.isEmpty()) {
                 item(key = "help_empty", contentType = "empty") {
-                    Box(modifier = Modifier.padding(horizontal = TaskyarSpace.lg, vertical = TaskyarSpace.md)) {
-                        EmptyStatePanel(
-                            icon = Icons.Rounded.Search,
-                            title = "مطلبی با این عبارت پیدا نشد",
-                            body = "عبارت ساده‌تری مثل «نقش»، «تسویه» یا «تنظیمات» را جست‌وجو کنید یا فیلتر دسته‌بندی را پاک کنید.",
-                            action = {
-                                TaskyarSecondaryButton(
-                                    text = "نمایش همهٔ موضوعات",
-                                    onClick = {
-                                        query = ""
-                                        activeCategory = HelpCategory.ALL
-                                    }
-                                )
-                            }
-                        )
-                    }
+                    EmptyStatePanel(
+                        icon = Icons.Rounded.Search,
+                        title = "مطلبی با این عبارت پیدا نشد",
+                        body = "عبارت ساده‌تری مثل «نقش»، «تسویه» یا «تنظیمات» را جست‌وجو کنید یا فیلتر دسته‌بندی را پاک کنید.",
+                        action = {
+                            TaskyarSecondaryButton(
+                                text = "نمایش همهٔ موضوعات",
+                                onClick = {
+                                    query = ""
+                                    activeCategory = HelpCategory.ALL
+                                }
+                            )
+                        }
+                    )
                 }
             } else {
                 itemsIndexed(
@@ -504,54 +466,28 @@ fun HelpGuideScreen(
                         reduceMotion = settings.reduceMotion,
                         onToggle = { expandedId = if (isExpanded) null else topic.id }
                     )
-                    TaskyarDivider(modifier = Modifier.padding(horizontal = TaskyarSpace.lg))
                 }
             }
 
-            // ── Open Tonal Settings Shortcut Band ──
+            // ── Settings Shortcut Card ──
             item(key = "help_settings_link", contentType = "callout") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TaskyarSpace.lg)
-                        .padding(top = TaskyarSpace.xl),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(TaskyarRadius.md))
-                            .background(c.accentBg.copy(alpha = 0.55f))
-                            .height(IntrinsicSize.Min)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(3.dp)
-                                .fillMaxHeight()
-                                .background(c.accentFg)
+                TaskyarCard(containerColor = c.iconTileBg, elevation = 0.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "نیاز به تغییر پیش‌فرض‌های برنامه دارید؟",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = c.plumHeadline
                         )
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = "نیاز به تغییر پیش‌فرض‌های برنامه دارید؟",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "تم روشن/تیره، ارقام فارسی، نمایش فشردهٔ مبالغ، حریم خصوصی نشانی و کاهش انیمیشن همه در «تنظیمات برنامه» در دسترس‌اند.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            text = "تم روشن/تیره، ارقام فارسی، نمایش فشردهٔ مبالغ، حریم خصوصی نشانی و کاهش انیمیشن همه در «تنظیمات برنامه» در دسترس‌اند.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-
                     TaskyarSecondaryButton(
                         text = "رفتن به تنظیمات برنامه",
                         icon = Icons.Rounded.Settings,
+                        containerColor = MaterialTheme.colorScheme.surface,
                         onClick = onOpenSettings,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -583,33 +519,33 @@ private fun RoleQuickStartTile(
     modifier: Modifier = Modifier
 ) {
     val c = TaskyarTheme.colors
+    val shape = RoundedCornerShape(TaskyarRadius.xl)
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(TaskyarRadius.md))
+            .workiSoftShadow(shape, elevation = 8.dp)
+            .clip(shape)
             .clickable(role = Role.Button, onClick = onClick),
-        shape = RoundedCornerShape(TaskyarRadius.md),
-        color = tintBg.copy(alpha = 0.52f)
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface,
+        border = if (c.isDark) BorderStroke(1.dp, c.hairline) else null
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .background(accent)
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            PlumIconTile(
+                icon = icon,
+                size = 42.dp,
+                iconSize = 20.dp,
+                cornerRadius = 14.dp,
+                containerColor = tintBg,
+                iconColor = accent
             )
-            Column(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(20.dp)
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
@@ -630,33 +566,28 @@ private fun StatusReferenceTile(
     tintBg: Color,
     modifier: Modifier = Modifier
 ) {
+    val c = TaskyarTheme.colors
+    val shape = RoundedCornerShape(TaskyarRadius.lg)
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(TaskyarRadius.sm),
-        color = tintBg.copy(alpha = 0.55f)
+        modifier = modifier.workiSoftShadow(shape, elevation = 5.dp),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface,
+        border = if (c.isDark) BorderStroke(1.dp, c.hairline) else null
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .background(accent)
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                color = accent
             )
-            Column(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = accent
-                )
-                Text(
-                    text = desc,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Text(
+                text = desc,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -670,95 +601,88 @@ private fun NumberedTopicRow(
     onToggle: () -> Unit
 ) {
     val c = TaskyarTheme.colors
-    val rowBg = if (expanded) c.surfaceMuted.copy(alpha = 0.65f) else Color.Transparent
+    val shape = RoundedCornerShape(TaskyarRadius.xl)
 
-    Column(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .background(rowBg)
+            .workiSoftShadow(shape, elevation = 6.dp),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface,
+        border = if (c.isDark) BorderStroke(1.dp, c.hairline) else null
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(role = Role.Button, onClick = onToggle)
-                .padding(horizontal = TaskyarSpace.lg, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = indexText,
-                style = MaterialTheme.typography.labelLarge.tabularNums().copy(fontWeight = FontWeight.Bold),
-                color = if (expanded) c.accentFg else c.textMuted,
-                modifier = Modifier.width(24.dp)
-            )
-            Box(
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
                 modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(TaskyarRadius.sm))
-                    .background(if (expanded) c.accentBg else c.surfaceMuted),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClick = onToggle)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(
-                    imageVector = topic.icon,
-                    contentDescription = null,
-                    tint = if (expanded) c.accentFg else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
+                PlumIconTile(
+                    icon = topic.icon,
+                    size = 44.dp,
+                    iconSize = 20.dp,
+                    cornerRadius = 14.dp,
+                    containerColor = if (expanded) c.accentSolid else c.iconTileBg,
+                    iconColor = if (expanded) Color.White else c.iconTileFg
                 )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Text(
-                        text = topic.title,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (!topic.badge.isNullOrBlank()) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(TaskyarRadius.pill))
-                                .background(c.copperBg)
-                                .padding(horizontal = 7.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = topic.badge,
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = c.copperFg
-                            )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "$indexText · ${topic.title}",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (!topic.badge.isNullOrBlank()) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(TaskyarRadius.pill))
+                                    .background(c.iconTileBg)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = topic.badge,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = c.plumHeadline
+                                )
+                            }
                         }
                     }
+                    Text(
+                        text = topic.subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textMuted
+                    )
                 }
-                Text(
-                    text = topic.subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textMuted
+                Icon(
+                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = if (expanded) "بستن" else "باز کردن",
+                    tint = c.plumHeadline,
+                    modifier = Modifier.size(22.dp)
                 )
             }
-            Icon(
-                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                contentDescription = if (expanded) "بستن" else "باز کردن",
-                tint = c.textMuted,
-                modifier = Modifier.size(20.dp)
-            )
-        }
 
-        if (reduceMotion) {
-            if (expanded) {
-                TopicExpandedBody(topic = topic)
-            }
-        } else {
-            AnimatedVisibility(
-                visible = expanded,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                TopicExpandedBody(topic = topic)
+            if (reduceMotion) {
+                if (expanded) {
+                    TopicExpandedBody(topic = topic)
+                }
+            } else {
+                AnimatedVisibility(
+                    visible = expanded,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    TopicExpandedBody(topic = topic)
+                }
             }
         }
     }
@@ -769,7 +693,7 @@ private fun TopicExpandedBody(topic: HelpGuideTopic) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = TaskyarSpace.lg + 36.dp, end = TaskyarSpace.lg, bottom = 16.dp),
+            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(

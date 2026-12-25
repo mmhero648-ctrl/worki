@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Assessment
@@ -47,7 +46,6 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -69,6 +67,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.DisputeRecord
 import com.example.data.ExecutionStatus
 import com.example.data.ProposalFeedback
@@ -78,16 +77,19 @@ import com.example.data.executorLevelLabel
 import com.example.data.requesterLevelLabel
 import com.example.ui.DataState
 import com.example.ui.components.ContextualHintStrip
+import com.example.ui.components.PlumIconTile
 import com.example.ui.components.StatusPill
 import com.example.ui.components.TaskyarAccordion
+import com.example.ui.components.TaskyarCard
 import com.example.ui.components.TaskyarDialog
-import com.example.ui.components.TaskyarDivider
 import com.example.ui.components.TaskyarPrimaryButton
 import com.example.ui.components.TaskyarSecondaryButton
-import com.example.ui.components.TaskyarTabBar
+import com.example.ui.components.TaskyarSegmentedControl
 import com.example.ui.components.TaskyarTextField
 import com.example.ui.components.UserAvatarBadge
+import com.example.ui.components.WorkiCircleIconButton
 import com.example.ui.components.WorkiIcons
+import com.example.ui.components.WorkiListRowCard
 import com.example.ui.components.pressScale
 import com.example.ui.state.AccountRole
 import com.example.ui.state.AppSettings
@@ -123,7 +125,6 @@ fun ProfileScreen(
     val c = TaskyarTheme.colors
     val settings = LocalAppSettings.current
     val activeRole = LocalAccountRole.current
-    val roleSolid = if (activeRole == AccountRole.EMPLOYER) c.copperSolid else c.accentSolid
     val roleFg = if (activeRole == AccountRole.EMPLOYER) c.copperFg else c.accentFg
 
     var activeSection by remember { mutableStateOf(initialSection) }
@@ -189,30 +190,26 @@ fun ProfileScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // ── Full-bleed Role-Accented Top Bar ──
+        // ── Clean PDF Header + Squircle Action Buttons + Stadium Switch ──
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
+                .padding(horizontal = TaskyarSpace.lg, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(roleSolid)
-            )
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = TaskyarSpace.lg, end = TaskyarSpace.xs, top = 10.dp, bottom = 2.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = if (activeSection == ProfileHubTab.PROFILE) "پروفایل کاربری" else "اقتصاد و کارنامه",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        text = if (activeSection == ProfileHubTab.PROFILE) "پروفایل" else "اقتصاد و پایلوت",
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 24.sp
+                        ),
+                        color = c.plumHeadline,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -224,38 +221,27 @@ fun ProfileScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    WorkiCircleIconButton(
+                        icon = Icons.AutoMirrored.Rounded.HelpOutline,
+                        contentDescription = "راهنمای ورکی",
                         onClick = onOpenHelp,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .testTag("open_help_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
-                            contentDescription = "راهنمای ورکی",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(21.dp)
-                        )
-                    }
-                    IconButton(
+                        testTag = "open_help_button"
+                    )
+                    WorkiCircleIconButton(
+                        icon = Icons.Rounded.Settings,
+                        contentDescription = "تنظیمات برنامه",
                         onClick = onOpenSettings,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .testTag("open_settings_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Settings,
-                            contentDescription = "تنظیمات برنامه",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(21.dp)
-                        )
-                    }
+                        testTag = "open_settings_button"
+                    )
                 }
             }
 
-            TaskyarTabBar(
-                tabs = ProfileHubTab.entries,
+            TaskyarSegmentedControl(
+                options = ProfileHubTab.entries,
                 selected = activeSection,
                 labelOf = { it.labelFa },
                 onSelect = { activeSection = it },
@@ -284,145 +270,134 @@ fun ProfileScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = TaskyarSpace.dockClearance)
+                    contentPadding = PaddingValues(
+                        start = TaskyarSpace.lg,
+                        end = TaskyarSpace.lg,
+                        top = 4.dp,
+                        bottom = TaskyarSpace.dockClearance
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // ── 1. Full-Bleed Identity Masthead ──
+                    // ── 1. Floating Identity Card ──
                     item(key = "member_pass", contentType = "identity") {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surface)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = TaskyarSpace.lg, vertical = 18.dp),
-                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                        TaskyarCard(contentPadding = 18.dp) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                UserAvatarBadge(
+                                    displayName = profile?.displayName ?: "مریم رضایی",
+                                    size = 60.dp,
+                                    showVerifiedDot = isCloudSynced,
+                                    ringAccent = roleFg
+                                )
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    UserAvatarBadge(
-                                        displayName = profile?.displayName ?: "مریم رضایی",
-                                        size = 60.dp,
-                                        showVerifiedDot = isCloudSynced,
-                                        ringAccent = roleFg
+                                    Text(
+                                        text = profile?.displayName ?: "مریم رضایی",
+                                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Text(
-                                            text = profile?.displayName ?: "مریم رضایی",
-                                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                        StatusPill(
+                                            label = activeRole.badgeFa,
+                                            containerColor = c.iconTileBg,
+                                            contentColor = c.plumHeadline,
+                                            showDot = true
                                         )
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            StatusPill(
-                                                label = activeRole.badgeFa,
-                                                containerColor = if (activeRole == AccountRole.EMPLOYER) c.copperBg else c.accentBg,
-                                                contentColor = roleFg,
-                                                showDot = true
-                                            )
-                                            if (settings.userCity.isNotBlank()) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.LocationOn,
-                                                        contentDescription = null,
-                                                        tint = c.textMuted,
-                                                        modifier = Modifier.size(13.dp)
-                                                    )
-                                                    Text(
-                                                        text = settings.userCity,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = c.textMuted,
-                                                        maxLines = 1
-                                                    )
-                                                }
+                                        if (settings.userCity.isNotBlank()) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.LocationOn,
+                                                    contentDescription = null,
+                                                    tint = c.textMuted,
+                                                    modifier = Modifier.size(13.dp)
+                                                )
+                                                Text(
+                                                    text = settings.userCity,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = c.textMuted,
+                                                    maxLines = 1
+                                                )
                                             }
                                         }
                                     }
                                 }
-
-                                if (settings.userBio.isNotBlank()) {
-                                    Text(
-                                        text = settings.userBio,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-
-                                // 3-Cell Identity Status Bar
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(TaskyarRadius.sm))
-                                        .background(c.surfaceMuted.copy(alpha = 0.7f))
-                                        .padding(vertical = 10.dp, horizontal = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    IdentityMiniCell(
-                                        label = "کارفرما",
-                                        value = requesterLevelLabel(profile?.requesterLevel ?: 1),
-                                        accent = c.copperFg,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    VerticalHairline()
-                                    IdentityMiniCell(
-                                        label = "مجری",
-                                        value = executorLevelLabel(profile?.executorLevel ?: 2),
-                                        accent = c.accentFg,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    VerticalHairline()
-                                    IdentityMiniCell(
-                                        label = "آزاد تا",
-                                        value = "ساعت ${settings.toDisplayDigits((profile?.availableUntilHour ?: 21).toString())}",
-                                        accent = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.weight(0.85f)
-                                    )
-                                }
-
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = if (isCloudSynced) Icons.Rounded.CloudDone else Icons.Rounded.PhoneLocked,
-                                        contentDescription = null,
-                                        tint = if (isCloudSynced) c.successFg else c.textMuted,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Text(
-                                        text = if (isCloudSynced) "همگام‌سازی ابری فعال" else "ذخیره‌سازی محلی روی دستگاه",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
                             }
-                            TaskyarDivider()
+
+                            if (settings.userBio.isNotBlank()) {
+                                Text(
+                                    text = settings.userBio,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            // 3-Cell Identity Status Bar
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(TaskyarRadius.lg))
+                                    .background(c.iconTileBg.copy(alpha = if (c.isDark) 0.55f else 0.7f))
+                                    .padding(vertical = 12.dp, horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                IdentityMiniCell(
+                                    label = "کارفرما",
+                                    value = requesterLevelLabel(profile?.requesterLevel ?: 1),
+                                    accent = c.plumHeadline,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                VerticalHairline()
+                                IdentityMiniCell(
+                                    label = "مجری",
+                                    value = executorLevelLabel(profile?.executorLevel ?: 2),
+                                    accent = c.accentFg,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                VerticalHairline()
+                                IdentityMiniCell(
+                                    label = "آزاد تا",
+                                    value = "ساعت ${settings.toDisplayDigits((profile?.availableUntilHour ?: 21).toString())}",
+                                    accent = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(0.85f)
+                                )
+                            }
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isCloudSynced) Icons.Rounded.CloudDone else Icons.Rounded.PhoneLocked,
+                                    contentDescription = null,
+                                    tint = if (isCloudSynced) c.successFg else c.textMuted,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = if (isCloudSynced) "همگام‌سازی ابری فعال" else "ذخیره‌سازی محلی روی دستگاه",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
 
-                    // ── 2. Dual-Role Account Switcher ──
+                    // ── 2. Dual-Role Account Switcher Card ──
                     item(key = "role_switcher", contentType = "switcher") {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = TaskyarSpace.lg, vertical = 18.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
+                        TaskyarCard(contentPadding = 16.dp) {
                             AccountRoleSwitcherCard(
                                 activeRole = activeRole,
                                 onSwitchRole = onSwitchRole
@@ -436,7 +411,7 @@ fun ProfileScreen(
                         }
                     }
 
-                    // ── 3. Distinct Role Metrics Section ──
+                    // ── 3. Distinct Role Metrics Card ──
                     item(key = "role_stats", contentType = "stats") {
                         RoleMetricsBento(
                             activeRole = activeRole,
@@ -446,14 +421,9 @@ fun ProfileScreen(
                         )
                     }
 
-                    // ── 4. Skills & Contact Privacy Section ──
+                    // ── 4. Skills & Contact Privacy Card ──
                     item(key = "skills_card", contentType = "skills") {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = TaskyarSpace.lg, vertical = 18.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
+                        TaskyarCard(contentPadding = 16.dp) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -461,18 +431,18 @@ fun ProfileScreen(
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Icon(Icons.Rounded.Verified, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                    PlumIconTile(icon = Icons.Rounded.Verified, size = 36.dp, iconSize = 18.dp, cornerRadius = 11.dp)
                                     Text(
                                         "مهارت‌ها و حریم تماس",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = c.plumHeadline
                                     )
                                 }
                                 Text(
                                     text = "${settings.toDisplayDigits(editableSkills.size.toString())} مهارت",
-                                    style = MaterialTheme.typography.labelSmall.tabularNums(),
+                                    style = MaterialTheme.typography.labelSmall.tabularNums().copy(fontWeight = FontWeight.Bold),
                                     color = c.textMuted
                                 )
                             }
@@ -574,9 +544,9 @@ fun ProfileScreen(
                         }
                     }
 
-                    // ── 5. Expandable Profile Editor ──
+                    // ── 5. Expandable Profile Editor Card ──
                     item(key = "profile_editor", contentType = "editor") {
-                        Box(modifier = Modifier.padding(horizontal = TaskyarSpace.lg)) {
+                        TaskyarCard(contentPadding = 12.dp) {
                             TaskyarAccordion(
                                 title = "ویرایش اطلاعات پروفایل",
                                 subtitle = "نام، شهر، معرفی، ساعت آزاد و کف درآمد ساعتی",
@@ -674,88 +644,93 @@ fun ProfileScreen(
                         }
                     }
 
-                    // ── 6. Open Hairline-Divided Account & Navigation List ──
+                    // ── 6. Floating PDF List Row Cards ──
                     item(key = "quick_actions", contentType = "actions") {
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 18.dp)
-                                .background(MaterialTheme.colorScheme.surface)
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            TaskyarDivider()
-                            ProfileActionRow(
+                            Text(
+                                text = "امکانات و حساب کاربری",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = c.plumHeadline,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                            WorkiListRowCard(
                                 icon = Icons.AutoMirrored.Rounded.HelpOutline,
                                 title = "راهنمای کامل ورکی",
                                 subtitle = "آموزش نقش‌ها، کشف کار، ویزارد ۳ مرحله‌ای و وضعیت‌های مستقل",
                                 onClick = onOpenHelp,
                                 testTag = "profile_open_help_row"
                             )
-                            TaskyarDivider(modifier = Modifier.padding(horizontal = TaskyarSpace.lg))
-                            ProfileActionRow(
+                            WorkiListRowCard(
                                 icon = Icons.Rounded.Settings,
                                 title = "تنظیمات برنامه",
                                 subtitle = "تم، نمایش مبالغ، اعلان‌ها، حریم خصوصی و پیش‌فرض‌ها",
                                 onClick = onOpenSettings,
                                 testTag = "profile_open_settings_row"
                             )
-                            TaskyarDivider(modifier = Modifier.padding(horizontal = TaskyarSpace.lg))
-                            ProfileActionRow(
+                            WorkiListRowCard(
                                 icon = Icons.Rounded.Assessment,
                                 title = "اقتصاد هر سفارش و پایلوت",
                                 subtitle = "ماشین‌حساب کارمزد، تابلوی تصمیم و تاریخچهٔ بازخوردها",
                                 onClick = { activeSection = ProfileHubTab.INSIGHTS },
                                 testTag = "profile_open_insights_row"
                             )
-                            TaskyarDivider(modifier = Modifier.padding(horizontal = TaskyarSpace.lg))
                             if (isCloudSynced) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = TaskyarSpace.lg, vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
+                                TaskyarCard(contentPadding = 14.dp) {
                                     Row(
+                                        modifier = Modifier.fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        modifier = Modifier.weight(1f)
+                                        horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = c.successFg, modifier = Modifier.size(19.dp))
-                                        Text(
-                                            "همگام‌سازی ابری گوگل متصل است",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                    OutlinedButton(
-                                        onClick = { showSignOutConfirm = true },
-                                        border = BorderStroke(1.dp, c.dangerBorder),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = c.dangerFg),
-                                        shape = RoundedCornerShape(TaskyarRadius.sm),
-                                        modifier = Modifier
-                                            .height(48.dp)
-                                            .testTag("profile_sign_out_button")
-                                    ) {
-                                        Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = "خروج از حساب گوگل", modifier = Modifier.size(16.dp))
-                                        Spacer(Modifier.width(5.dp))
-                                        Text("خروج", style = MaterialTheme.typography.labelSmall)
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            PlumIconTile(
+                                                icon = Icons.Rounded.CloudDone,
+                                                size = 40.dp,
+                                                iconSize = 20.dp,
+                                                cornerRadius = 13.dp,
+                                                containerColor = c.successBg,
+                                                iconColor = c.successFg
+                                            )
+                                            Text(
+                                                "همگام‌سازی ابری گوگل متصل است",
+                                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                        Spacer(Modifier.width(8.dp))
+                                        OutlinedButton(
+                                            onClick = { showSignOutConfirm = true },
+                                            border = BorderStroke(1.dp, c.dangerBorder),
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = c.dangerFg),
+                                            shape = RoundedCornerShape(TaskyarRadius.pill),
+                                            modifier = Modifier
+                                                .height(48.dp)
+                                                .testTag("profile_sign_out_button")
+                                        ) {
+                                            Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = "خروج از حساب گوگل", modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(5.dp))
+                                            Text("خروج", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
+                                        }
                                     }
                                 }
                             } else {
-                                Box(modifier = Modifier.padding(horizontal = TaskyarSpace.lg, vertical = 14.dp)) {
-                                    TaskyarPrimaryButton(
-                                        text = "اتصال حساب گوگل و همگام‌سازی ابری",
-                                        icon = Icons.Rounded.CloudUpload,
-                                        height = 48.dp,
-                                        testTag = "profile_connect_google_button",
-                                        onClick = onConnectGoogleClick,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
+                                TaskyarPrimaryButton(
+                                    text = "اتصال حساب گوگل و همگام‌سازی ابری",
+                                    icon = Icons.Rounded.CloudUpload,
+                                    height = 52.dp,
+                                    testTag = "profile_connect_google_button",
+                                    onClick = onConnectGoogleClick,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
                             }
-                            TaskyarDivider()
                         }
                     }
 
@@ -850,13 +825,17 @@ fun AccountRoleSwitcherCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("جابه‌جایی نقش حساب", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "جابه‌جایی نقش حساب",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = c.plumHeadline
+                )
                 Text("یک حساب، دو تجربهٔ مستقل", style = MaterialTheme.typography.labelSmall, color = c.textMuted)
             }
             Text(
                 text = "فعال: ${activeRole.labelFa}",
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = if (activeRole == AccountRole.EMPLOYER) c.copperFg else c.accentFg
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = c.plumHeadline
             )
         }
 
@@ -922,12 +901,12 @@ private fun RoleChoiceTile(
     val c = TaskyarTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
     val bg by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.surface else c.surfaceMuted.copy(alpha = 0.65f),
+        targetValue = if (selected) c.iconTileBg else c.surfaceMuted.copy(alpha = 0.55f),
         animationSpec = tween(TaskyarMotion.durationShort),
         label = "role_tile_bg"
     )
     val border by animateColorAsState(
-        targetValue = if (selected) accentColor else c.hairline,
+        targetValue = if (selected) accentSolid else if (c.isDark) c.hairline else Color.Transparent,
         animationSpec = tween(TaskyarMotion.durationShort),
         label = "role_tile_border"
     )
@@ -936,56 +915,50 @@ private fun RoleChoiceTile(
         modifier = modifier
             .heightIn(min = 104.dp)
             .pressScale(interactionSource, 0.98f),
-        shape = RoundedCornerShape(TaskyarRadius.md),
+        shape = RoundedCornerShape(TaskyarRadius.lg),
         color = bg,
-        border = BorderStroke(if (selected) 1.5.dp else 1.dp, border),
+        border = if (border != Color.Transparent) BorderStroke(if (selected) 1.5.dp else 1.dp, border) else null,
         onClick = onClick,
         interactionSource = interactionSource
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .background(if (selected) accentSolid else Color.Transparent)
-            )
-            Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (selected) accentSolid else c.textMuted,
+                    modifier = Modifier.size(21.dp)
+                )
+                if (selected) {
                     Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = if (selected) accentColor else c.textMuted,
-                        modifier = Modifier.size(20.dp)
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = "نقش فعال",
+                        tint = accentSolid,
+                        modifier = Modifier.size(18.dp)
                     )
-                    if (selected) {
-                        Icon(
-                            imageVector = Icons.Rounded.CheckCircle,
-                            contentDescription = "نقش فعال",
-                            tint = accentColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
                 }
-                Text(
-                    text = role.labelFa,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = tabsPreview,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (selected) accentColor else c.textMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
+            Text(
+                text = role.labelFa,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = tabsPreview,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) c.plumHeadline else c.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -998,34 +971,24 @@ private fun RoleMetricsBento(
     employerStats: Triple<Int, Int, Int>
 ) {
     val c = TaskyarTheme.colors
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-    ) {
-        TaskyarDivider()
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = TaskyarSpace.lg, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+    TaskyarCard(contentPadding = 16.dp) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (activeRole == AccountRole.EMPLOYER) "سابقه و اعتبار کارفرما" else "سابقه و اعتبار مجری",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    text = if (activeRole == AccountRole.EMPLOYER) requesterLevelLabel(profile?.requesterLevel ?: 1)
-                    else executorLevelLabel(profile?.executorLevel ?: 2),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = if (activeRole == AccountRole.EMPLOYER) c.copperFg else c.accentFg
-                )
-            }
+            Text(
+                text = if (activeRole == AccountRole.EMPLOYER) "سابقه و اعتبار کارفرما" else "سابقه و اعتبار مجری",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = c.plumHeadline
+            )
+            Text(
+                text = if (activeRole == AccountRole.EMPLOYER) requesterLevelLabel(profile?.requesterLevel ?: 1)
+                else executorLevelLabel(profile?.executorLevel ?: 2),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = c.plumHeadline
+            )
+        }
 
             AnimatedContent(
                 targetState = activeRole,
@@ -1103,13 +1066,11 @@ private fun RoleMetricsBento(
                 }
             }
 
-            Text(
-                text = "طبق قاعدهٔ ورکی، سابقهٔ پرداخت شما به‌عنوان کارفرما از کیفیت اجرای شما به‌عنوان مجری جدا سنجیده می‌شود.",
-                style = MaterialTheme.typography.labelSmall,
-                color = c.textMuted
-            )
-        }
-        TaskyarDivider()
+        Text(
+            text = "طبق قاعدهٔ ورکی، سابقهٔ پرداخت شما به‌عنوان کارفرما از کیفیت اجرای شما به‌عنوان مجری جدا سنجیده می‌شود.",
+            style = MaterialTheme.typography.labelSmall,
+            color = c.textMuted
+        )
     }
 }
 
@@ -1185,36 +1146,4 @@ private fun LedgerMetricCell(
     }
 }
 
-@Composable
-private fun ProfileActionRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-    testTag: String
-) {
-    val c = TaskyarTheme.colors
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 60.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = TaskyarSpace.lg, vertical = 12.dp)
-            .testTag(testTag),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(20.dp))
-    }
-}
+

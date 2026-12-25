@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +32,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,10 +43,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.ExecutionMode
 import com.example.data.MarketplaceOpportunity
 import com.example.data.ReferenceOpportunities
@@ -51,7 +56,6 @@ import com.example.ui.components.ContextualHintStrip
 import com.example.ui.components.EmptyStatePanel
 import com.example.ui.components.HelpInfoButton
 import com.example.ui.components.HourlyOpportunityTimelineCanvas
-import com.example.ui.components.ModeThumbnail
 import com.example.ui.components.StatusPill
 import com.example.ui.components.TaskyarDialog
 import com.example.ui.components.TaskyarDivider
@@ -60,6 +64,8 @@ import com.example.ui.components.TaskyarPrimaryButton
 import com.example.ui.components.TaskyarSecondaryButton
 import com.example.ui.components.TaskyarTextField
 import com.example.ui.components.TransparentEconomicsCard
+import com.example.ui.components.workiCardBorder
+import com.example.ui.components.workiSoftShadow
 import com.example.ui.state.AccountRole
 import com.example.ui.state.LocalAccountRole
 import com.example.ui.state.LocalAppSettings
@@ -127,106 +133,76 @@ fun DiscoverScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(bottom = TaskyarSpace.dockClearance)
+        contentPadding = PaddingValues(
+            start = TaskyarSpace.lg,
+            end = TaskyarSpace.lg,
+            top = 4.dp,
+            bottom = TaskyarSpace.dockClearance
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // ── Full-Bleed Editorial Market Masthead ──
+        // ── Summary + Pill Filters (clean PDF style — no duplicate flat masthead bar) ──
         item(key = "masthead", contentType = "header") {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface)
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(2.dp)
-                        .background(c.accentSolid)
-                )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = TaskyarSpace.lg, end = TaskyarSpace.lg, top = 16.dp, bottom = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = "کشف کار",
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = settings.toDisplayDigits(filtered.size.toString()),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold).tabularNums(),
-                                    color = c.accentFg,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(TaskyarRadius.xs))
-                                        .background(c.accentBg)
-                                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                                )
-                            }
-                            Text(
-                                text = "کف ساعتی ${settings.formatMoney(minHourlyPreference)}  ·  ${settings.toDisplayDigits(matchingFloorCount.toString())} مورد هم‌تراز  ·  تا ساعت ${settings.toDisplayDigits(untilHour.toString())}",
-                                style = MaterialTheme.typography.bodySmall.tabularNums(),
-                                color = c.textMuted
-                            )
-                        }
-                        HelpInfoButton(
-                            dialogTitle = "کف ساعتی و خالص دریافتی",
-                            dialogSubtitle = "شفافیت واقعی پیش از پذیرش",
-                            body = "اعداد روی کارت‌های کشف کار فقط دستمزد خام نیستند؛ کارمزد ۱۲٪ و مخارج شخصی پیش از تصمیم کسر می‌شوند.",
-                            bullets = listOf(
-                                "اگر خالص ساعتی از کف درآمد پروفایل شما بالاتر باشد، کارت با نشان هم‌تراز مشخص می‌شود.",
-                                "فایل‌ها و نشانی‌های خصوصی تنها پس از توافق دوطرفه باز می‌شوند.",
-                                "در تنظیمات می‌توانید نمایش خودکار جدول اقتصاد را روشن کنید."
-                            ),
-                            onOpenFullGuide = onOpenHelp,
-                            testTag = "discover_help_button"
-                        )
-                    }
+                    Text(
+                        text = "${settings.toDisplayDigits(filtered.size.toString())} فرصت · ${settings.toDisplayDigits(matchingFloorCount.toString())} هم‌تراز تا ${settings.toDisplayDigits(untilHour.toString())}:۰۰",
+                        style = MaterialTheme.typography.bodySmall.tabularNums(),
+                        color = c.textMuted,
+                        modifier = Modifier.weight(1f)
+                    )
+                    HelpInfoButton(
+                        dialogTitle = "کف ساعتی و خالص دریافتی",
+                        dialogSubtitle = "شفافیت واقعی پیش از پذیرش",
+                        body = "اعداد روی کارت‌های کشف کار فقط دستمزد خام نیستند؛ کارمزد ۱۲٪ و مخارج شخصی پیش از تصمیم کسر می‌شوند.",
+                        bullets = listOf(
+                            "اگر خالص ساعتی از کف درآمد پروفایل شما بالاتر باشد، کارت با نشان هم‌تراز مشخص می‌شود.",
+                            "فایل‌ها و نشانی‌های خصوصی تنها پس از توافق دوطرفه باز می‌شوند.",
+                            "در تنظیمات می‌توانید نمایش خودکار جدول اقتصاد را روشن کنید."
+                        ),
+                        onOpenFullGuide = onOpenHelp,
+                        testTag = "discover_help_button"
+                    )
+                }
 
-                    // Single-row compact filter bar
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TaskyarFilterPill(
+                        label = if (activeFilterCount > 0) "فیلترها (${settings.toDisplayDigits(activeFilterCount.toString())})" else "فیلترها",
+                        leadingIcon = Icons.Rounded.Tune,
+                        selected = activeFilterCount > 0,
+                        selectedBg = c.accentSolid,
+                        selectedFg = Color.White,
+                        onClick = { showFilterDialog = true },
+                        testTag = "discover_open_filters_button"
+                    )
+                    TaskyarFilterPill(
+                        label = "همه",
+                        selected = selectedMode == null,
+                        onClick = { onModeChange(null) },
+                        testTag = "discover_mode_all"
+                    )
+                    ExecutionMode.entries.forEach { mode ->
                         TaskyarFilterPill(
-                            label = if (activeFilterCount > 0) "فیلترها (${settings.toDisplayDigits(activeFilterCount.toString())})" else "فیلترها",
-                            leadingIcon = Icons.Rounded.Tune,
-                            selected = activeFilterCount > 0,
-                            selectedBg = c.accentBg,
-                            selectedFg = c.accentFg,
-                            onClick = { showFilterDialog = true },
-                            testTag = "discover_open_filters_button"
+                            label = mode.labelFa,
+                            selected = selectedMode == mode,
+                            onClick = { onModeChange(mode) },
+                            testTag = "discover_mode_${mode.name.lowercase()}"
                         )
-                        TaskyarFilterPill(
-                            label = "همه",
-                            selected = selectedMode == null,
-                            onClick = { onModeChange(null) },
-                            testTag = "discover_mode_all"
-                        )
-                        ExecutionMode.entries.forEach { mode ->
-                            TaskyarFilterPill(
-                                label = mode.labelFa,
-                                selected = selectedMode == mode,
-                                onClick = { onModeChange(mode) },
-                                testTag = "discover_mode_${mode.name.lowercase()}"
-                            )
-                        }
                     }
                 }
-                TaskyarDivider()
             }
         }
 
@@ -235,10 +211,9 @@ fun DiscoverScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = TaskyarSpace.lg, vertical = 12.dp)
-                        .clip(RoundedCornerShape(TaskyarRadius.sm))
-                        .background(c.copperBg)
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        .clip(RoundedCornerShape(TaskyarRadius.xl))
+                        .background(c.iconTileBg)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -250,8 +225,6 @@ fun DiscoverScreen(
                     )
                     TaskyarSecondaryButton(
                         text = "حالت مجری",
-                        borderColor = c.copperSolid,
-                        contentColor = c.copperFg,
                         onClick = onSwitchToEmployee,
                         testTag = "discover_switch_employee"
                     )
@@ -262,9 +235,7 @@ fun DiscoverScreen(
         // ── Interactive Draggable Hour-Payout Matrix ──
         item(key = "hourly_timeline", contentType = "timeline") {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = TaskyarSpace.lg, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 HourlyOpportunityTimelineCanvas(
@@ -306,26 +277,23 @@ fun DiscoverScreen(
             }
         } else {
             item(key = "feed_header") {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = TaskyarSpace.lg, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "فرصت‌های فعال بازار",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Text(
-                            text = sortMode.labelFa,
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = c.accentFg
-                        )
-                    }
-                    TaskyarDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, end = 4.dp, top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "فرصت‌های مناسب",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = c.plumHeadline
+                    )
+                    Text(
+                        text = sortMode.labelFa,
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = c.textMuted
+                    )
                 }
             }
 
@@ -346,7 +314,6 @@ fun DiscoverScreen(
                     },
                     onSkip = { skipTarget = opp }
                 )
-                TaskyarDivider()
             }
         }
 
@@ -532,159 +499,137 @@ private fun OpenOpportunityRow(
     val c = TaskyarTheme.colors
     val settings = LocalAppSettings.current
 
-    Column(
+    val cardShape = RoundedCornerShape(TaskyarRadius.xl)
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = TaskyarSpace.lg, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .workiSoftShadow(cardShape, elevation = 12.dp),
+        shape = cardShape,
+        color = MaterialTheme.colorScheme.surface,
+        border = workiCardBorder()
     ) {
-        // Asymmetric editorial row: Left/Start accent rule when matching hourly floor + Title & Money Split
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Top
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(if (meetsHourlyFloor) c.successSolid else c.divider)
-            )
-            ModeThumbnail(mode = opp.mode, size = 44.dp, cornerRadius = TaskyarRadius.sm)
-
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    text = opp.title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = "${opp.mode.labelFa} · ${opp.commitment.labelFa} · ${settings.toDisplayDigits(opp.estimatedMinutes.toString())} د",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.textMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(
-                    text = settings.formatMoney(opp.netReceiveToman),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold).tabularNums(),
-                    color = c.successFg,
-                    maxLines = 1
-                )
-                Text(
-                    text = "${settings.formatMoney(opp.netHourlyToman)}/س",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold).tabularNums(),
-                    color = if (meetsHourlyFloor) c.successFg else c.textMuted,
-                    maxLines = 1
-                )
-            }
-        }
-
-        // Summary body + deadline & badges inline
-        Text(
-            text = opp.summary,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+            // Exact PDF pp. 3 & 21 header: Title & subtitle on start (right), big tabular plum "۳۰۸" on end (left)
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
             ) {
-                if (meetsHourlyFloor) {
-                    StatusPill(
-                        label = "هم‌تراز با کف شما",
-                        containerColor = c.successBg,
-                        contentColor = c.successFg,
-                        showDot = true
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = opp.title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${opp.mode.labelFa}، حدود ${settings.toDisplayDigits(opp.estimatedMinutes.toString())} دقیقه، ${opp.deadlineLabel}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (opp.isNewcomerSlot) {
-                    StatusPill(
-                        label = "تازه‌وارد",
-                        containerColor = c.surfaceMuted,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                Spacer(Modifier.width(12.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = settings.toDisplayDigits((opp.netReceiveToman / 1000).toString()),
+                        style = MaterialTheme.typography.displayLarge.tabularNums().copy(
+                            fontSize = 32.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        ),
+                        color = c.plumHeadline,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = "هزار به تو",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.textMuted,
+                        maxLines = 1
                     )
                 }
             }
+
+            // Breakdown line + evidence
             Text(
-                text = opp.deadlineLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = c.textMuted
+                text = "دستمزد ${settings.toDisplayDigits((opp.grossFeeToman / 1000).toString())}، کارمزد ${settings.toDisplayDigits(((opp.grossFeeToman * opp.commissionPercent) / 100_000).toString())}. ${opp.requesterEvidence}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
 
-        // Quiet verified evidence line
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            Icon(Icons.Rounded.Verified, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(14.dp))
-            Text(
-                text = opp.requesterEvidence,
-                style = MaterialTheme.typography.labelSmall,
-                color = c.textMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+            if (meetsHourlyFloor || opp.isNewcomerSlot) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (meetsHourlyFloor) {
+                        StatusPill(
+                            label = "هم‌تراز با کف شما",
+                            containerColor = c.iconTileBg,
+                            contentColor = c.plumHeadline,
+                            showDot = true
+                        )
+                    }
+                    if (opp.isNewcomerSlot) {
+                        StatusPill(
+                            label = "تازه‌وارد",
+                            containerColor = c.surfaceMuted,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
 
-        // Collapsible transparent economics breakdown
-        TransparentEconomicsCard(
-            grossFeeToman = opp.grossFeeToman,
-            commissionPercent = opp.commissionPercent,
-            passThroughExpenseToman = opp.passThroughExpenseToman,
-            personalExpenseToman = opp.personalExpenseToman,
-            estimatedMinutes = opp.estimatedMinutes,
-            collapsible = true,
-            initiallyExpanded = autoExpandEconomics
-        )
+            // Collapsible transparent economics breakdown
+            TransparentEconomicsCard(
+                grossFeeToman = opp.grossFeeToman,
+                commissionPercent = opp.commissionPercent,
+                passThroughExpenseToman = opp.passThroughExpenseToman,
+                personalExpenseToman = opp.personalExpenseToman,
+                estimatedMinutes = opp.estimatedMinutes,
+                collapsible = true,
+                initiallyExpanded = autoExpandEconomics
+            )
 
-        // Balanced action footer
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TaskyarPrimaryButton(
-                text = "پیشنهاد می‌دم",
-                icon = Icons.Rounded.CheckCircle,
-                onClick = onAccept,
-                height = 48.dp,
-                testTag = "opp_accept_${opp.key}",
-                modifier = Modifier.weight(1.35f)
-            )
-            TaskyarSecondaryButton(
-                text = "سؤال دارم",
-                icon = Icons.AutoMirrored.Rounded.HelpOutline,
-                onClick = onAsk,
-                testTag = "opp_ask_${opp.key}",
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(
-                onClick = onSkip,
-                modifier = Modifier
-                    .size(48.dp)
-                    .testTag("opp_skip_${opp.key}")
+            // Exact PDF pp. 3 & 21 action row: "پیشنهاد می‌دم" (plum) -> "سؤال دارم" (blush) -> "رد" (text)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Block,
-                    contentDescription = "به من نمی‌خوره",
-                    tint = c.textMuted,
-                    modifier = Modifier.size(19.dp)
+                TaskyarPrimaryButton(
+                    text = "پیشنهاد می‌دم",
+                    onClick = onAccept,
+                    height = 48.dp,
+                    testTag = "opp_accept_${opp.key}",
+                    modifier = Modifier.weight(1.35f)
+                )
+                TaskyarSecondaryButton(
+                    text = "سؤال دارم",
+                    onClick = onAsk,
+                    height = 48.dp,
+                    testTag = "opp_ask_${opp.key}",
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "رد",
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = c.textMuted,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(TaskyarRadius.pill))
+                        .clickable(onClick = onSkip)
+                        .testTag("opp_skip_${opp.key}")
+                        .padding(horizontal = 10.dp, vertical = 12.dp)
                 )
             }
         }

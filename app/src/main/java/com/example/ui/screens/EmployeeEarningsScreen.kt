@@ -24,9 +24,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,8 +54,11 @@ import com.example.ui.DataState
 import com.example.ui.components.AnimatedConfirmedBadge
 import com.example.ui.components.AnimatedMoneyCounter
 import com.example.ui.components.EmptyStatePanel
-import com.example.ui.components.TaskyarDivider
+import com.example.ui.components.PlumIconTile
+import com.example.ui.components.TaskyarCard
 import com.example.ui.components.TaskyarSecondaryButton
+import com.example.ui.components.workiCardBorder
+import com.example.ui.components.workiSoftShadow
 import com.example.ui.state.LocalAppSettings
 import com.example.ui.theme.TaskyarRadius
 import com.example.ui.theme.TaskyarSpace
@@ -112,44 +117,34 @@ fun EmployeeEarningsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(bottom = TaskyarSpace.dockClearance)
+        contentPadding = PaddingValues(
+            start = TaskyarSpace.lg,
+            end = TaskyarSpace.lg,
+            top = 6.dp,
+            bottom = TaskyarSpace.dockClearance
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // ── Full-bleed Statement Masthead ──
+        // ── Floating Statement Card ──
         item(key = "earnings_masthead") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(2.dp)
-                        .background(c.accentSolid)
-                )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TaskyarSpace.lg, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(
-                            text = "درآمد و صورت‌حساب مجری",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = c.textMuted
-                        )
-                        AnimatedMoneyCounter(
-                            amount = confirmedTotal + readyTotal + inFlightTotal,
-                            style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "تفکیک واقعی واریز تأییدشده، آمادهٔ تسویه و کارهای در جریان",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = c.textMuted
-                        )
-                    }
+            TaskyarCard(contentPadding = 18.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        text = "درآمد و صورت‌حساب مجری",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = c.textMuted
+                    )
+                    AnimatedMoneyCounter(
+                        amount = confirmedTotal + readyTotal + inFlightTotal,
+                        style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        color = c.plumHeadline
+                    )
+                    Text(
+                        text = "تفکیک واقعی واریز تأییدشده، آمادهٔ تسویه و کارهای در جریان",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textMuted
+                    )
+                }
 
                     // Proportional animated split bar
                     Row(
@@ -237,58 +232,52 @@ fun EmployeeEarningsScreen(
                         }
                     }
                 }
-                TaskyarDivider()
             }
-        }
 
         if (confirmedTotal > 0) {
             item(key = "earnings_confirmed_badge") {
-                Box(modifier = Modifier.padding(horizontal = TaskyarSpace.lg, vertical = 14.dp)) {
-                    AnimatedConfirmedBadge(
-                        label = "واریز تأییدشدهٔ ثبت‌شده",
-                        subtitle = "${settings.formatMoney(confirmedTotal, forceFull = true)} بدون اختلاف فعال تسویه شده است."
-                    )
-                }
+                AnimatedConfirmedBadge(
+                    label = "واریز تأییدشدهٔ ثبت‌شده",
+                    subtitle = "${settings.formatMoney(confirmedTotal, forceFull = true)} بدون اختلاف فعال تسویه شده است."
+                )
             }
         }
 
-        // ── Open Hairline-Ruled Trust Strip ──
+        // ── Floating Trust Card ──
         item(key = "executor_trust") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = if (confirmedTotal > 0) 2.dp else 16.dp)
-            ) {
+            TaskyarCard(contentPadding = 16.dp) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TaskyarSpace.lg, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.Verified, contentDescription = null, tint = c.accentFg, modifier = Modifier.size(18.dp))
-                        Text("شاخص‌های اعتبار مجری", style = MaterialTheme.typography.titleMedium)
+                        PlumIconTile(icon = Icons.Rounded.Verified, size = 36.dp, iconSize = 18.dp, cornerRadius = 11.dp)
+                        Text(
+                            "شاخص‌های اعتبار مجری",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = c.plumHeadline
+                        )
                     }
                     Text(
                         text = executorLevelLabel(profile?.executorLevel ?: 2),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = c.accentFg,
+                        color = c.plumHeadline,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(TaskyarRadius.xs))
-                            .background(c.accentBg)
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                            .clip(RoundedCornerShape(TaskyarRadius.pill))
+                            .background(c.iconTileBg)
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
-                TaskyarDivider()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(vertical = 16.dp, horizontal = 8.dp),
+                        .clip(RoundedCornerShape(TaskyarRadius.lg))
+                        .background(c.iconTileBg.copy(alpha = if (c.isDark) 0.55f else 0.7f))
+                        .padding(vertical = 14.dp, horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TrustStatCell(
@@ -306,8 +295,9 @@ fun EmployeeEarningsScreen(
                     Column(
                         modifier = Modifier
                             .weight(1f)
+                            .clip(RoundedCornerShape(TaskyarRadius.sm))
                             .clickable(onClick = onEditFloorClick)
-                            .padding(horizontal = 4.dp)
+                            .padding(horizontal = 4.dp, vertical = 4.dp)
                             .testTag("earnings_edit_floor"),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -319,11 +309,11 @@ fun EmployeeEarningsScreen(
                             Text(
                                 text = settings.formatMoney(profile?.minHourlyToman ?: 120_000L),
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold).tabularNums(),
-                                color = c.accentFg,
+                                color = c.plumHeadline,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Icon(Icons.Rounded.Edit, contentDescription = "ویرایش کف ساعتی", tint = c.accentFg, modifier = Modifier.size(12.dp))
+                            Icon(Icons.Rounded.Edit, contentDescription = "ویرایش کف ساعتی", tint = c.plumHeadline, modifier = Modifier.size(12.dp))
                         }
                         Text(
                             text = "کف ساعتی",
@@ -333,26 +323,25 @@ fun EmployeeEarningsScreen(
                         )
                     }
                 }
-                TaskyarDivider()
             }
         }
 
-        // ── Open Executor Settlement Statement ──
+        // ── Floating Settlement Cards Header ──
         item(key = "executor_ledger_header") {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = TaskyarSpace.lg, end = TaskyarSpace.lg, top = 20.dp, bottom = 8.dp),
+                    .padding(top = 6.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.AccountBalanceWallet, contentDescription = null, tint = c.plumHeadline, modifier = Modifier.size(18.dp))
                 Text(
                     "دفتر تسویهٔ کارهای مجری (${settings.toDisplayDigits(executorTasks.size.toString())})",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = c.plumHeadline
                 )
             }
-            TaskyarDivider()
         }
 
         if (executorTasks.isEmpty()) {
@@ -383,73 +372,88 @@ fun EmployeeEarningsScreen(
                     PaymentStatus.DISPUTED -> c.dangerFg
                     else -> c.accentFg
                 }
-                val barColor = when (task.paymentEnum) {
-                    PaymentStatus.CONFIRMED -> c.successSolid
-                    PaymentStatus.READY_TO_SETTLE -> c.warningSolid
-                    PaymentStatus.DISPUTED -> c.dangerSolid
-                    else -> c.accentSolid
+                val payBg = when (task.paymentEnum) {
+                    PaymentStatus.CONFIRMED -> c.successBg
+                    PaymentStatus.READY_TO_SETTLE -> c.warningBg
+                    PaymentStatus.DISPUTED -> c.dangerBg
+                    else -> c.iconTileBg
                 }
-                Row(
+                val rowShape = RoundedCornerShape(TaskyarRadius.xl)
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .clickable { onTaskClick(task) }
-                        .padding(end = TaskyarSpace.lg, top = 14.dp, bottom = 14.dp)
+                        .workiSoftShadow(rowShape, elevation = 12.dp)
                         .testTag("earnings_task_${task.id}"),
-                    verticalAlignment = Alignment.CenterVertically
+                    shape = rowShape,
+                    color = MaterialTheme.colorScheme.surface,
+                    border = workiCardBorder(),
+                    onClick = { onTaskClick(task) }
                 ) {
-                    Box(
+                    Row(
                         modifier = Modifier
-                            .width(3.dp)
-                            .height(34.dp)
-                            .background(barColor)
-                    )
-                    Spacer(Modifier.width(13.dp))
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                            .fillMaxWidth()
+                            .heightIn(min = 74.dp)
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = task.title,
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                        PlumIconTile(
+                            icon = Icons.Rounded.Payments,
+                            size = 44.dp,
+                            iconSize = 20.dp,
+                            cornerRadius = 14.dp,
+                            containerColor = payBg,
+                            iconColor = payColor
                         )
-                        Text(
-                            text = "${task.executionEnum.labelFa} · ${task.paymentEnum.labelFa}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = payColor
-                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                text = task.title,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${task.executionEnum.labelFa} · ${task.paymentEnum.labelFa}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = payColor
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = settings.formatMoney(task.executorNetToman),
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold).tabularNums(),
+                                color = payColor
+                            )
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronLeft,
+                                contentDescription = null,
+                                tint = c.plumHeadline,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
-                    Text(
-                        text = settings.formatMoney(task.executorNetToman),
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold).tabularNums(),
-                        color = payColor
-                    )
                 }
-                TaskyarDivider()
             }
         }
 
-        // ── Vertical Activity Timeline for Proposals, Questions & Skips ──
+        // ── Floating Activity Timeline Card ──
         if (feedbackList.isNotEmpty()) {
             val recent = feedbackList.take(5)
             item(key = "earnings_feedback") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TaskyarSpace.lg, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                TaskyarCard(contentPadding = 16.dp) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.Forum, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                        PlumIconTile(icon = Icons.Rounded.Forum, size = 36.dp, iconSize = 18.dp, cornerRadius = 11.dp)
                         Text(
                             "پیشنهادها و سؤال‌های اخیر (${settings.toDisplayDigits(feedbackList.size.toString())})",
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = c.plumHeadline
                         )
                     }
                     recent.forEachIndexed { idx, fb ->

@@ -21,9 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Animation
@@ -39,7 +37,6 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.WorkHistory
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -57,13 +54,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.ExecutionMode
+import com.example.ui.components.PlumIconTile
 import com.example.ui.components.TaskyarCalloutCard
+import com.example.ui.components.TaskyarCard
 import com.example.ui.components.TaskyarDialog
 import com.example.ui.components.TaskyarDivider
 import com.example.ui.components.TaskyarPrimaryButton
 import com.example.ui.components.TaskyarSecondaryButton
 import com.example.ui.components.TaskyarSegmentedControl
 import com.example.ui.components.TaskyarSwitchRow
+import com.example.ui.components.WorkiListRowCard
+import com.example.ui.components.WorkiScreenHeader
 import com.example.ui.state.AccountRole
 import com.example.ui.state.AppSettings
 import com.example.ui.state.LocalAccountRole
@@ -103,61 +104,31 @@ fun SettingsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // ── Flat Architectural Top Bar ──
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(start = TaskyarSpace.xs, end = TaskyarSpace.lg, top = TaskyarSpace.sm, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .size(48.dp)
-                    .testTag("settings_back_button")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "بازگشت به پروفایل",
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    "تنظیمات برنامه",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    "تم، نمایش، اعلان‌ها، حریم خصوصی و پیش‌فرض‌های کاری",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textMuted
-                )
-            }
-        }
-        TaskyarDivider()
+        // ── PDF-exact header with squircle back button & bold plum headline ──
+        WorkiScreenHeader(
+            title = "تنظیمات برنامه",
+            subtitle = "تم، نمایش، اعلان‌ها، حریم خصوصی و پیش‌فرض‌های کاری",
+            onBack = onBack,
+            backTestTag = "settings_back_button"
+        )
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 36.dp)
+            contentPadding = PaddingValues(
+                start = TaskyarSpace.lg,
+                end = TaskyarSpace.lg,
+                top = 6.dp,
+                bottom = 36.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // ── 1. Appearance & Visual Theme Swatches ──
             item(key = "sec_appearance", contentType = "settings_group") {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SettingsSectionHeader("ظاهر و نمایش")
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surface)
-                    ) {
-                        TaskyarDivider()
-                        // Visual miniature theme swatch cards
+                    TaskyarCard(contentPadding = 16.dp) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = TaskyarSpace.lg, vertical = 14.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             ThemeMode.entries.forEach { mode ->
@@ -171,8 +142,8 @@ fun SettingsScreen(
                                 )
                             }
                         }
-                        TaskyarDivider(modifier = Modifier.padding(horizontal = TaskyarSpace.lg))
-                        Column(modifier = Modifier.padding(horizontal = TaskyarSpace.lg)) {
+                        TaskyarDivider()
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             TaskyarSwitchRow(
                                 title = "ارقام فارسی در مبالغ و آمارها",
                                 subtitle = "پیش‌نمایش: ${settings.formatMoney(350_000)}",
@@ -212,35 +183,23 @@ fun SettingsScreen(
                                 testTag = "setting_reduce_motion"
                             )
                         }
-                        TaskyarDivider()
                     }
                 }
             }
 
-            // ── 2. Notifications Preferences (open hairline band) ──
+            // ── 2. Notifications Preferences ──
             item(key = "sec_notifications", contentType = "settings_group") {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = TaskyarSpace.lg, end = TaskyarSpace.lg, top = 22.dp, bottom = 8.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "اعلان‌ها و یادآورها",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = c.textMuted
-                        )
+                        SettingsSectionHeader("اعلان‌ها و یادآورها")
                         Text("ذخیرهٔ محلی", style = MaterialTheme.typography.labelSmall, color = c.textMuted)
                     }
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surface)
-                    ) {
-                        TaskyarDivider()
-                        Column(modifier = Modifier.padding(horizontal = TaskyarSpace.lg)) {
+                    TaskyarCard(contentPadding = 16.dp) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             TaskyarSwitchRow(
                                 title = "به‌روزرسانی وضعیت کارها",
                                 subtitle = "یادآور تغییر وضعیت اجرا، تحویل و تأیید مرحله",
@@ -287,22 +246,16 @@ fun SettingsScreen(
                                 testTag = "setting_notify_safety"
                             )
                         }
-                        TaskyarDivider()
                     }
                 }
             }
 
             // ── 3. Privacy & Workflow Defaults ──
             item(key = "sec_defaults", contentType = "settings_group") {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SettingsSectionHeader("حریم خصوصی و پیش‌فرض‌های کاری")
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surface)
-                    ) {
-                        TaskyarDivider()
-                        Column(modifier = Modifier.padding(horizontal = TaskyarSpace.lg)) {
+                    TaskyarCard(contentPadding = 16.dp) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             TaskyarSwitchRow(
                                 title = "حفظ محدودهٔ تقریبی پیش از توافق",
                                 subtitle = "مخفی‌کردن نشانی دقیق یا محدوده تا پیش از مرحلهٔ «آمادهٔ شروع»",
@@ -328,10 +281,10 @@ fun SettingsScreen(
                             )
                             TaskyarDivider()
                             Column(
-                                modifier = Modifier.padding(vertical = 12.dp),
+                                modifier = Modifier.padding(vertical = 8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("نقش فعال حساب", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                                Text("نقش فعال حساب", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
                                 TaskyarSegmentedControl(
                                     options = AccountRole.entries,
                                     selected = activeRole,
@@ -342,10 +295,10 @@ fun SettingsScreen(
                             }
                             TaskyarDivider()
                             Column(
-                                modifier = Modifier.padding(vertical = 12.dp),
+                                modifier = Modifier.padding(vertical = 8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("مسیر پیش‌فرض در سپردن کار جدید", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                                Text("مسیر پیش‌فرض در سپردن کار جدید", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
                                 TaskyarSegmentedControl(
                                     options = ExecutionMode.entries,
                                     selected = settings.defaultExecutionMode,
@@ -359,56 +312,46 @@ fun SettingsScreen(
                                 )
                             }
                         }
-                        TaskyarDivider()
                     }
                 }
             }
 
             // ── 4. Workspace & Account Management ──
             item(key = "sec_workspace", contentType = "settings_group") {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SettingsSectionHeader("فضای کار و حساب")
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surface)
-                    ) {
-                        TaskyarDivider()
-                        Column(
-                            modifier = Modifier.padding(horizontal = TaskyarSpace.lg, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            TaskyarCalloutCard(
-                                title = if (isCloudSynced) "حساب گوگل متصل است" else "حالت فضای کار محلی",
-                                body = if (isCloudSynced) {
-                                    "پرونده‌ها و اختلاف‌ها با ابر همگام می‌شوند؛ تنظیمات ظاهر، اعلان و پیش‌فرض‌ها محلی روی همین دستگاه ذخیره می‌شوند."
-                                } else {
-                                    "تمام پرونده‌ها و تنظیمات فعلاً روی همین دستگاه ذخیره می‌شوند. با اتصال حساب گوگل می‌توانید همگام‌سازی ابری را فعال کنید."
-                                }
-                            )
-
-                            if (isCloudSynced) {
-                                TaskyarSecondaryButton(
-                                    text = "خروج از حساب گوگل",
-                                    icon = Icons.AutoMirrored.Rounded.Logout,
-                                    borderColor = c.dangerBorder,
-                                    contentColor = c.dangerFg,
-                                    onClick = { showSignOutDialog = true },
-                                    testTag = "settings_sign_out_button",
-                                    modifier = Modifier.fillMaxWidth()
-                                )
+                    TaskyarCard(contentPadding = 16.dp) {
+                        TaskyarCalloutCard(
+                            title = if (isCloudSynced) "حساب گوگل متصل است" else "حالت فضای کار محلی",
+                            body = if (isCloudSynced) {
+                                "پرونده‌ها و اختلاف‌ها با ابر همگام می‌شوند؛ تنظیمات ظاهر، اعلان و پیش‌فرض‌ها محلی روی همین دستگاه ذخیره می‌شوند."
                             } else {
-                                TaskyarPrimaryButton(
-                                    text = "اتصال حساب گوگل و همگام‌سازی ابری",
-                                    icon = Icons.Rounded.CloudUpload,
-                                    height = 48.dp,
-                                    onClick = onConnectGoogleClick,
-                                    testTag = "settings_connect_google_button",
-                                    modifier = Modifier.fillMaxWidth()
-                                )
+                                "تمام پرونده‌ها و تنظیمات فعلاً روی همین دستگاه ذخیره می‌شوند. با اتصال حساب گوگل می‌توانید همگام‌سازی ابری را فعال کنید."
                             }
+                        )
+
+                        if (isCloudSynced) {
+                            TaskyarSecondaryButton(
+                                text = "خروج از حساب گوگل",
+                                icon = Icons.AutoMirrored.Rounded.Logout,
+                                borderColor = c.dangerBorder,
+                                contentColor = c.dangerFg,
+                                onClick = { showSignOutDialog = true },
+                                testTag = "settings_sign_out_button",
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            TaskyarPrimaryButton(
+                                text = "اتصال حساب گوگل و همگام‌سازی ابری",
+                                icon = Icons.Rounded.CloudUpload,
+                                height = 52.dp,
+                                onClick = onConnectGoogleClick,
+                                testTag = "settings_connect_google_button",
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
-                        TaskyarDivider(modifier = Modifier.padding(horizontal = TaskyarSpace.lg))
+
+                        TaskyarDivider()
                         SettingsDangerRow(
                             icon = Icons.Rounded.DeleteSweep,
                             title = "پاک‌سازی تاریخچهٔ محلی بازخوردها",
@@ -418,7 +361,7 @@ fun SettingsScreen(
                             testTag = "settings_clear_feedback"
                         )
                         if (!isCloudSynced) {
-                            TaskyarDivider(modifier = Modifier.padding(horizontal = TaskyarSpace.lg))
+                            TaskyarDivider()
                             SettingsDangerRow(
                                 icon = Icons.Rounded.RestartAlt,
                                 title = "بازنشانی فضای کار محلی",
@@ -428,44 +371,19 @@ fun SettingsScreen(
                                 testTag = "settings_reset_local"
                             )
                         }
-                        TaskyarDivider()
                     }
                 }
             }
 
-            // ── 5. Help Shortcut ──
+            // ── 5. Help Shortcut (PDF WorkiListRowCard) ──
             item(key = "sec_help", contentType = "settings_group") {
-                Spacer(Modifier.height(22.dp))
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
-                ) {
-                    TaskyarDivider()
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 60.dp)
-                            .clickable(onClick = onOpenHelp)
-                            .padding(horizontal = TaskyarSpace.lg, vertical = 12.dp)
-                            .testTag("settings_open_help_row"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("راهنمای جامع ورکی", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                            Text("آشنایی گام‌به‌گام با نقش‌ها، توافق‌نامه و وضعیت‌های مستقل", style = MaterialTheme.typography.bodySmall, color = c.textMuted)
-                        }
-                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = c.textMuted, modifier = Modifier.size(20.dp))
-                    }
-                    TaskyarDivider()
-                }
+                WorkiListRowCard(
+                    title = "راهنمای جامع ورکی",
+                    subtitle = "آشنایی گام‌به‌گام با نقش‌ها، توافق‌نامه و وضعیت‌های مستقل",
+                    icon = Icons.AutoMirrored.Rounded.HelpOutline,
+                    onClick = onOpenHelp,
+                    testTag = "settings_open_help_row"
+                )
             }
 
             item(key = "settings_footer", contentType = "footer") {
@@ -581,16 +499,16 @@ private fun ThemeSwatchTile(
     modifier: Modifier = Modifier
 ) {
     val c = TaskyarTheme.colors
-    val lightBg = Color(0xFFF6F7F9)
-    val darkBg = Color(0xFF0B0D11)
+    val lightBg = Color(0xFFF7F4F6)
+    val darkBg = Color(0xFF130E12)
     val lightCard = Color(0xFFFFFFFF)
-    val darkCard = Color(0xFF1A202B)
+    val darkCard = Color(0xFF211A1F)
 
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(TaskyarRadius.md),
-        color = if (selected) c.accentBg.copy(alpha = 0.55f) else c.surfaceMuted.copy(alpha = 0.55f),
-        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) c.accentFg else c.hairline),
+        color = if (selected) c.iconTileBg else c.surfaceMuted.copy(alpha = 0.55f),
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) c.accentSolid else c.hairline),
         modifier = modifier
     ) {
         Column(
@@ -598,13 +516,12 @@ private fun ThemeSwatchTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Miniature live phone preview swatch
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(40.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .border(1.dp, c.hairline, RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(8.dp))
+                    .border(1.dp, c.hairline, RoundedCornerShape(8.dp))
             ) {
                 when (mode) {
                     ThemeMode.LIGHT -> Box(
@@ -614,8 +531,8 @@ private fun ThemeSwatchTile(
                             .padding(6.dp)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Box(Modifier.fillMaxWidth(0.65f).height(5.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF1E40AF)))
-                            Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(3.dp)).background(lightCard))
+                            Box(Modifier.fillMaxWidth(0.65f).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF510032)))
+                            Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(5.dp)).background(lightCard))
                         }
                     }
                     ThemeMode.DARK -> Box(
@@ -625,8 +542,8 @@ private fun ThemeSwatchTile(
                             .padding(6.dp)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Box(Modifier.fillMaxWidth(0.65f).height(5.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF93B4FB)))
-                            Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(3.dp)).background(darkCard))
+                            Box(Modifier.fillMaxWidth(0.65f).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF8C0C54)))
+                            Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(5.dp)).background(darkCard))
                         }
                     }
                     ThemeMode.SYSTEM -> Row(Modifier.fillMaxSize()) {
@@ -679,9 +596,9 @@ private fun ThemeSwatchTile(
 private fun SettingsSectionHeader(title: String) {
     Text(
         text = title,
-        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-        color = TaskyarTheme.colors.textMuted,
-        modifier = Modifier.padding(start = TaskyarSpace.lg, end = TaskyarSpace.lg, top = 22.dp, bottom = 8.dp)
+        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+        color = TaskyarTheme.colors.plumHeadline,
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
     )
 }
 
@@ -698,23 +615,25 @@ private fun SettingsDangerRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 58.dp)
+            .heightIn(min = 60.dp)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = TaskyarSpace.lg, vertical = 10.dp)
+            .padding(vertical = 8.dp, horizontal = 2.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (enabled) c.dangerFg else c.textMuted,
-            modifier = Modifier.size(20.dp)
+        PlumIconTile(
+            icon = icon,
+            size = 40.dp,
+            iconSize = 19.dp,
+            cornerRadius = 12.dp,
+            containerColor = if (enabled) c.dangerBg else c.surfaceMuted,
+            iconColor = if (enabled) c.dangerFg else c.textMuted
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                 color = if (enabled) c.dangerFg else c.textMuted
             )
             Text(
